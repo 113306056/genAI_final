@@ -1,0 +1,51 @@
+version: 1
+topic: 機票購買迷思
+hook: 越早買越便宜？
+scope: 示範用模擬資料：台北出發 5 條亞洲航線（非真實報價）
+author: 數據看生活
+data:
+  file: flights.csv
+  encoding: auto
+  filters:
+  - column: origin
+    op: ==
+    value: TPE
+key_number:
+  column: price
+  agg: median
+  label: 來回機票價格中位數
+  unit: 元
+charts:
+  main:
+    type: line
+    x: days_before_departure
+    y: price
+    group: null
+    agg: median
+    title: 出發前幾天買，價格怎麼變？
+    x_label: 距出發天數
+    y_label: 價格（元）
+    unit: 元
+    source: 示範用模擬資料（make_demo_data.py 產生）
+  compare:
+    type: bar
+    x: route
+    y: price
+    group: airline_type
+    agg: median
+    title: 廉航 vs 傳統航空
+    x_label: 航線
+    y_label: 價格（元）
+    unit: 元
+    source: 同上
+takeaway:
+- 不是越早買越便宜，先看價格低點落在哪
+- 先比較廉航與傳統航空的含行李總價
+sources:
+- name: 示範用模擬資料（請換成已查證的機票資料表）
+  url: ''
+method: 以程式產生 5 條航線、10 個購票時間點的模擬報價，僅供系統示範，不代表真實票價
+copy:
+  engine: auto
+  tone: 輕鬆、口語、不誇大
+  seed: 42

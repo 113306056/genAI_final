@@ -1,0 +1,69 @@
+# 範本文案句型（零成本模式）。{} 內的變數由 core/facts.py 算出的 DataFacts 填入，
+# 所以範本文案的數字一定能通過稽核。每個情況準備 2–5 種句型隨機挑選（固定 seed 可重現）。
+# 句型中缺少的變數（例如資料沒有低點）會自動跳過該句型。
+
+cover_sub:
+  - "用資料拆解{topic}"
+  - "{topic}：數據怎麼說"
+  - "{n_rows} 筆資料看{topic}"
+  - "別急著下結論，先看數據"
+
+context:
+  - "這篇整理了 {n_rows} 筆資料，範圍是{scope}。整體來看，{key_label}是 {key_value}{key_unit}。"
+  - "大家常問：{hook}我們用 {n_rows} 筆資料來看，整體{key_label}約 {key_value}{key_unit}。"
+  - "資料範圍：{scope}，共 {n_rows} 筆。先記住一個基準：{key_label} {key_value}{key_unit}。"
+  - "共 {n_rows} 筆資料，{key_label}是 {key_value}{key_unit}。"
+
+insight:
+  line_down:
+    - "{x_label}從 {x_start} 到 {x_end}，{y_label}從 {y_start}{unit} 降到 {y_end}{unit}，少了 {pct_change}。"
+    - "{x_label}從 {x_start} 到 {x_end}，{y_label}降了 {pct_change}。"
+    - "{x_label}越往 {x_end}，{y_label}越低：從 {y_start}{unit} 到 {y_end}{unit}。"
+  line_up:
+    - "{x_label}從 {x_start} 到 {x_end}，{y_label}從 {y_start}{unit} 升到 {y_end}{unit}，多了 {pct_change}。"
+    - "{x_label}從 {x_start} 到 {x_end}，{y_label}漲了 {pct_change}。"
+  line_min:
+    - "最低點出現在{x_label} {x_min}，{y_label}約 {y_min}{unit}。"
+    - "{y_label}在{x_label} {x_min} 最低，約 {y_min}{unit}，比最高點低 {max_min_pct}。"
+    - "不是越極端越好：{x_label} {x_min} 時{y_label}最低，約 {y_min}{unit}。"
+  bar:
+    - "{top_cat} 的{y_label}最高（{top_val}{unit}），是 {bottom_cat} 的 {ratio} 倍。"
+    - "{top_cat} 最高、{bottom_cat} 最低，差了 {diff}{unit}。"
+    - "{bottom_cat} 的{y_label}比 {top_cat} 低 {pct_less}，只要 {bottom_val}{unit}。"
+  group:
+    - "整體來看，{g_top} 的{y_label}（{g_top_val}{unit}）比 {g_bottom}（{g_bottom_val}{unit}）高 {g_pct_more}。"
+    - "{g_bottom} 的{y_label}整體比 {g_top} 低 {g_pct_less}。"
+    - "不分{x_label}，{g_top} 的{y_label}約是 {g_bottom} 的 {g_ratio} 倍。"
+  x_overall:
+    - "{x_top} 的{y_label}最高（{x_top_val}{unit}），{x_bottom} 最低（{x_bottom_val}{unit}）。"
+    - "選{x_bottom}最省，{y_label}約 {x_bottom_val}{unit}，{x_top}則要 {x_top_val}{unit}。"
+  scatter:
+    - "{x_label}和{y_label}呈{strength}{direction}相關（r = {r}）。"
+    - "看 {n} 筆資料，{x_label}和{y_label}的相關係數 r = {r}，屬於{strength}{direction}相關。"
+  scatter_none:
+    - "看 {n} 筆資料，{x_label}和{y_label}幾乎沒有相關（r = {r}）。"
+    - "{x_label}高不代表{y_label}高：兩者幾乎沒有相關（r = {r}）。"
+
+takeaway:
+  line_min:
+    - "留意{x_label} {x_min} 附近的低點"
+    - "不必搶最早，先找出低點落在哪"
+  bar:
+    - "預算有限時，可以先看 {bottom_cat}"
+    - "{top_cat} 最高，先想清楚值不值得"
+  group:
+    - "{g_bottom} 整體較低，但要比總成本"
+  scatter:
+    - "相關不等於因果，別只看單一指標"
+  general:
+    - "數字只適用於本篇資料範圍"
+    - "看平均之前，先看資料怎麼分布"
+
+method:
+  - "共 {n_rows} 筆資料。主圖以{agg_main}彙總、對照圖以{agg_compare}彙總後繪圖。"
+  - "篩選後保留 {n_rows} 筆資料，依設定欄位計算{agg_main}並繪圖。"
+
+hashtags:
+  - "#數據看生活"
+  - "#資料視覺化"
+  - "#數據分析"

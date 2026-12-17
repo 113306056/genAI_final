@@ -1,0 +1,94 @@
+"""色票、字體、尺寸常數：全專案唯一的樣式來源（README 第 7、8 節）。"""
+from __future__ import annotations
+
+from pathlib import Path
+
+# ---- 色票（Pantone 284C 色系） ----
+PRIMARY = "#6CACE4"   # Pantone 284C：封面底色、主資料系列、標題底線
+NAVY = "#1B365D"      # 主色深：內文、大數字、座標軸文字
+MIST = "#DCEBF8"      # 主色淺：內頁卡片底
+CORAL = "#F28C38"     # 強調：對照系列、重點標記、「往右滑」
+SLATE = "#6B7785"     # 中性：來源文字、次要資訊、網格線
+PAPER = "#FAFCFE"     # 內頁底色
+ALERT = "#D64545"     # 稽核警示：只用在網頁，不會出現在輸出圖
+
+# 圖表多系列順序；超過 5 系列時，前 4 個保留，其餘併為灰色「其他」
+SERIES = [PRIMARY, CORAL, NAVY, "#9BB8D3", SLATE]
+MAX_SERIES = 5
+OTHER_LABEL = "其他"
+
+# ---- 畫布 ----
+PAGE_W, PAGE_H = 1080, 1350   # IG 4:5
+DPI = 100
+MARGIN = 72                   # 安全邊界
+MIN_FONT_SCALE = 0.8          # 文字過長時最多縮到原字級 80%
+
+# ---- 字數上限（README 第 7 節） ----
+LIMITS = {
+    "topic": 20,
+    "hook": 16,
+    "cover_title": 16,
+    "cover_sub": 24,
+    "context": 80,
+    "main_insight": 50,
+    "compare_insight": 50,
+    "takeaway": 30,
+    "method": 100,
+    "caption": 2200,
+}
+
+# 長條圖類別上限：超過 BAR_MAX_CATEGORIES 時自動取前 BAR_TOP_N 名
+BAR_MAX_CATEGORIES = 12
+BAR_TOP_N = 10
+MIN_ROWS = 5
+MISSING_WARN_RATIO = 0.2
+
+# ---- Gemini 設定（集中在這裡，模型下架時只改這一行） ----
+# 使用 Google 的「最新 Flash」別名；部署時可用 secrets 的 GEMINI_MODEL 覆寫。
+GEMINI_MODEL = "gemini-flash-latest"
+GEMINI_TIMEOUT_SEC = 20
+GEMINI_RETRIES = 1
+SESSION_GENERATION_LIMIT = 20  # 使用部署者 secrets 裡的 key 時，每個 session 最多生成次數
+
+# ---- 字體 ----
+ROOT = Path(__file__).resolve().parent.parent
+FONT_DIR = ROOT / "assets" / "fonts"
+FONT_FILES = ["NotoSansTC-Regular.otf", "NotoSansTC-Bold.otf"]
+FONT_FAMILY = "Noto Sans TC"
+
+_fonts_ready = False
+
+
+def setup_fonts() -> bool:
+    """把 repo 內的字型檔載入 matplotlib（不依賴系統安裝）。回傳是否成功。"""
+    global _fonts_ready
+    if _fonts_ready:
+        return True
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from matplotlib import font_manager
+
+    loaded = 0
+    for name in FONT_FILES:
+        path = FONT_DIR / name
+        if path.exists():
+            font_manager.fontManager.addfont(str(path))
+            loaded += 1
+    matplotlib.rcParams["font.family"] = [FONT_FAMILY, "sans-serif"]
+    matplotlib.rcParams["axes.unicode_minus"] = False
+    _fonts_ready = loaded == len(FONT_FILES)
+    return _fonts_ready
+
+
+def contrast_ratio(fg: str, bg: str) -> float:
+    """WCAG 對比值，用來確認文字配色 ≥ 4.5:1。"""
+
+    def lum(hex_color: str) -> float:
+        h = hex_color.lstrip("#")
+        rgb = [int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+    a, b = sorted([lum(fg), lum(bg)], reverse=True)
+    return (a + 0.05) / (b + 0.05)
