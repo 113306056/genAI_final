@@ -4,11 +4,10 @@ from __future__ import annotations
 import streamlit as st
 
 from core import config_io
-from core.charts import chart_png
 from core.data_loader import numeric_columns
 from core.models import AGG_LABELS, CHART_LABELS
 
-from .state import NONE, ss
+from .state import NONE, chart_preview, ss
 
 HELP = {
     "line": "折線：X 是時間或有順序的數字（例：最小入住天數），看趨勢",
@@ -39,7 +38,7 @@ def _chart_form(which: str, label: str, analysis) -> None:
 
     cd = analysis.charts.get(which) if analysis is not None and analysis.ok else None
     if cd is not None:
-        st.image(chart_png(cd, which, title=True), width="stretch")
+        st.image(chart_preview(cd, which), width="stretch")
         for n in cd.notes:
             st.caption(f"⚠️ {n}")
     else:

@@ -45,6 +45,8 @@ def render(analysis) -> None:
     with st.spinner("渲染頁面中…（只重畫有變動的頁）"):
         for n in range(1, 7):
             h = page_hash(n, analysis.cfg, draft, _df_sig())
+            if len(ss.render_cache) > 60:
+                ss.render_cache = {}
             if n in force or h not in ss.render_cache:
                 ss.render_cache[h] = render_page(n, ctx)
             r = ss.render_cache[h]
@@ -83,7 +85,11 @@ def render(analysis) -> None:
     if report.missing > 0:
         st.error(f"還有 {report.missing} 個數字在資料中找不到（見 ④）。")
         can_download = st.checkbox("我已人工確認以上數字", key="confirm_missing")
-    name, data = pipeline.package(analysis, draft, report, slides)
-    st.download_button("下載 ZIP", data, file_name=name, mime="application/zip", type="primary",
-                       disabled=not can_download, on_click=_mark_downloaded)
+    from core.exporter import zip_filename
+
+    def build_zip() -> bytes:  # 按下下載時才打包（不在每次重跑時都產生）
+        return pipeline.package(analysis, draft, report, slides)[1]
+
+    st.download_button("下載 ZIP", build_zip, file_name=zip_filename(analysis.cfg.topic), mime="application/zip",
+                       type="primary", disabled=not can_download, on_click=_mark_downloaded)
     st.caption("ZIP 內含：6 張 PNG、caption.txt、audit_report.md、config.yaml、charts/ 原始圖表")

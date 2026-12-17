@@ -7,7 +7,7 @@
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt                      # 含 pytest；雲端只裝 requirements.txt
 streamlit run app.py                                     # 網頁版：上方「載入示範案例」即可走完整流程
 python cli.py examples/airbnb_nyc/config_revenue.yaml    # CLI：輸出到 outputs/，含完整 ZIP
 python -m pytest                                         # 單元與情境測試

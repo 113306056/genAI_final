@@ -181,6 +181,23 @@ def api_keys() -> tuple[dict, dict]:
     return keys, sources
 
 
+def _table_sig(cd) -> str:
+    return hashlib.sha1(pd.util.hash_pandas_object(cd.table, index=False).values.tobytes()).hexdigest()
+
+
+def chart_preview(cd, which: str) -> bytes:
+    """圖表預覽快取：同一份資料與設定只畫一次（雲端 CPU 較慢，避免每次打字都重畫）。"""
+    from core.charts import chart_png
+
+    key = hashlib.sha1((which + cd.spec.model_dump_json() + _table_sig(cd)).encode()).hexdigest()
+    cache = ss.setdefault("chart_cache", {})
+    if key not in cache:
+        if len(cache) > 20:
+            cache.clear()
+        cache[key] = chart_png(cd, which, title=True)
+    return cache[key]
+
+
 def page_hash(n: int, cfg: ProjectConfig, draft: CopyDraft, df_sig: str) -> str:
     payload = {"n": n, "cfg": config_io.to_dict(cfg), "draft": draft.to_dict(), "engine": draft.engine, "df": df_sig}
     return hashlib.sha1(json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
