@@ -7,7 +7,7 @@ from core import auditor, pipeline, theme
 from core.copywriter import base as copywriter
 from core.models import PAGE_FIELDS
 
-from .state import api_key, build_cfg, current_draft, put_draft, secrets_model, ss
+from .state import api_keys, build_cfg, current_draft, models, put_draft, ss
 
 FIELD_LABELS = {
     "cover_title": ("封面標題（= 鉤子，請在②修改）", theme.LIMITS["cover_title"]),
@@ -26,8 +26,8 @@ def _analysis():
     return pipeline.analyze(ss.df, cfg)
 
 
-def _count_generation(source: str, engine_used: str) -> None:
-    if source == "secrets" and engine_used == "gemini":
+def _count_generation(sources: dict, engine_used: str) -> None:
+    if sources.get(engine_used) == "secrets":
         ss.gen_count += 1
 
 
@@ -36,12 +36,12 @@ def _generate_all() -> None:
     if not a.ok:
         ss.messages.append(("error", "資料檢查未通過，請先修正錯誤"))
         return
-    key, source = api_key()
+    keys, sources = api_keys()
     with st.spinner("產生文案中…"):
-        d = pipeline.write_copy(a, api_key=key, model=secrets_model())
-    if source == "limit":
+        d = pipeline.write_copy(a, keys=keys, models=models())
+    if d.engine == "template" and "limit" in sources.values():
         d.note = f"本次使用已達 {theme.SESSION_GENERATION_LIMIT} 次生成上限，改用範本"
-    _count_generation(source, d.engine)
+    _count_generation(sources, d.engine)
     put_draft(d)
     from .state import cfg_sig
 
@@ -54,12 +54,12 @@ def _regen(field: str) -> None:
     d = current_draft()
     if not a.ok or d is None:
         return
-    key, source = api_key()
+    keys, sources = api_keys()
     ss[f"attempt_{field}"] = ss.get(f"attempt_{field}", 0) + 1
-    new, used = copywriter.regenerate_field(field, d, a.facts, a.cfg, api_key=key,
-                                            attempt=ss[f"attempt_{field}"], model=secrets_model())
-    _count_generation(source, "gemini" if used == "gemini" else "template")
-    if used.startswith("Gemini 失敗"):
+    new, used = copywriter.regenerate_field(field, d, a.facts, a.cfg, keys=keys,
+                                            attempt=ss[f"attempt_{field}"], models=models())
+    _count_generation(sources, used)
+    if "失敗" in used:
         ss.messages.append(("warning", used))
     ss[f"c_{field}"] = new.get_text(field)
 
@@ -77,13 +77,13 @@ def render(analysis) -> None:
     if analysis is None or not analysis.ok:
         st.info("資料檢查通過後才能產生文案（錯誤清單在頁面上方）。")
         return
-    key, source = api_key()
-    engine_name, reason = copywriter.choose_engine(analysis.cfg.copy_settings.engine, key)
+    keys, sources = api_keys()
+    engine_name, reason = copywriter.choose_engine(analysis.cfg.copy_settings.engine, keys)
     c1, c2 = st.columns([1, 2])
     c1.button("產生文案" if ss.draft is None else "全部重新生成", type="primary", on_click=_generate_all)
-    c2.caption(f"將使用：**{'Gemini' if engine_name == 'gemini' else '範本（免費）'}**　— {reason}")
-    if source == "limit":
-        st.warning(f"已達每個 session {theme.SESSION_GENERATION_LIMIT} 次 Gemini 生成上限，之後使用範本。")
+    c2.caption(f"將使用：**{copywriter.ENGINE_LABELS[engine_name]}**　— {reason}")
+    if "limit" in sources.values():
+        st.warning(f"已達每個 session {theme.SESSION_GENERATION_LIMIT} 次 AI 生成上限，之後使用範本。")
 
     draft = current_draft()
     if draft is None:

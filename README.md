@@ -1,26 +1,38 @@
 # 數據看生活：半自動化數據分析產圖系統
 
 > **文件狀態：v0.2，M1–M4 已實作**（核心流程、文案與稽核、頁面渲染與匯出、Streamlit 介面）。
-> 下方第 1–19 節是原本審閱通過的開發規格；M5（雲端部署）、M6（使用者測試、改寫成正式使用說明）待完成。
+> 下方第 1–19 節是原本審閱通過的開發規格（LLM 與示範案例的調整見「與規格的差異」）；M5（雲端部署）、M6（使用者測試、改寫成正式使用說明）待完成。
 
 ## 快速開始
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run app.py                       # 網頁版：左上「載入示範案例」即可走完整流程
-python cli.py examples/flights/config.yaml # CLI：輸出到 outputs/，含完整 ZIP
-python -m pytest                           # 71 個單元與情境測試
+streamlit run app.py                                     # 網頁版：上方「載入示範案例」即可走完整流程
+python cli.py examples/airbnb_nyc/config_revenue.yaml    # CLI：輸出到 outputs/，含完整 ZIP
+python -m pytest                                         # 單元與情境測試
 ```
 
-- 想用 Gemini：在網頁 sidebar 貼上 API Key，或複製 `.streamlit/secrets.toml.example` 為 `.streamlit/secrets.toml`；CLI 讀環境變數 `GEMINI_API_KEY`。沒有 Key 也能用範本模式跑完。
-- **機票範例目前是「示範用模擬資料」**（`examples/flights/make_demo_data.py` 產生，非真實報價）。請把已查證的資料表存成 `examples/flights/flights.csv`（欄位：`origin, route, airline, airline_type, days_before_departure, price`），並更新 `config.yaml` 的 scope、sources、method。
-- NYC Airbnb 範例來自 Kaggle「New York City Airbnb Open Data」（AB_NYC_2019），用 `examples/airbnb_nyc/prepare_sample.py` 抽樣 5,000 筆。
+- **AI 文案（選用）**：預設用 Groq（免費額度）。本機把 key 放在 `.streamlit/secrets.toml`（網頁）或 `.env`（CLI），兩個檔案都已被 `.gitignore` 排除；格式見 `.streamlit/secrets.toml.example`。也可以在網頁 sidebar 直接貼 key。沒有 key 時用範本模式，一樣能跑完。
+- **示範案例**：兩篇都用同一份清理後的 NYC Airbnb 資料（Kaggle AB_NYC_2019，排除價格為 0 的房源，加上年營收等推估欄位），抽樣 5,000 筆放在 `examples/airbnb_nyc/`：
+  - `config.yaml`：紐約住哪一區最划算？（每晚房價）
+  - `config_revenue.yaml`：在紐約當房東，誰賺比較多？（推估年營收）
+  - 換一份設定檔就出一篇新的，證明「不需改程式碼」。抽樣方式與推估公式見 `examples/airbnb_nyc/prepare_sample.py`。
+- **部署**：見 [docs/deploy_streamlit_cloud.md](docs/deploy_streamlit_cloud.md)。
 
 ### 與規格的差異（實作時的決定）
 
 | 項目 | 規格 | 實作 |
 | --- | --- | --- |
+| LLM | Gemini | **Groq 為主**（`openai/gpt-oss-120b`，JSON Schema 結構化輸出），Gemini 保留為第二選項；`auto` 時依序 Groq → Gemini → 範本 |
+| 示範案例 | 機票迷思 + NYC Airbnb | 改為兩篇 NYC Airbnb（房價、房東營收），使用者提供的清理後資料 |
+| Python 版本 | 3.11 | 本機以 3.12 開發測試；程式碼相容 3.11，部署時選 3.11 |
+| 字型檔 | `NotoSansTC-*.ttf` | Noto CJK 官方的 `NotoSansTC-Regular/Bold.otf`（附 OFL 授權） |
+| 模型名稱 | 實作時確認 | 集中在 `core/theme.py`（`GROQ_MODEL`、`GEMINI_MODEL`），可用 secrets 的 `GROQ_MODEL`／`GEMINI_MODEL` 覆寫 |
+| 圖表設定 | — | 每張圖多一個選填欄位 `unit`（文案與長條標籤用） |
+| HTML + Playwright 渲染器 | 選用 | 尚未實作，目前只有 matplotlib 渲染器 |
+
+--- | --- | --- |
 | Python 版本 | 3.11 | 本機以 3.12 開發測試；程式碼相容 3.11，部署時仍選 3.11 |
 | 字型檔 | `NotoSansTC-*.ttf` | 用 Noto CJK 官方的 `NotoSansTC-Regular/Bold.otf`（matplotlib 可直接載入，附 OFL 授權） |
 | Gemini 模型 | 實作時確認 | `core/theme.py` 的 `GEMINI_MODEL = "gemini-flash-latest"`（官方最新 Flash 別名），可用 secrets 的 `GEMINI_MODEL` 覆寫 |

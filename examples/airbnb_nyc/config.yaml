@@ -8,15 +8,15 @@ data:
   encoding: auto
   filters: []
 key_number:
-  column: price
+  column: price(每晚價格)
   agg: median
   label: 每晚房價中位數
   unit: 美元
 charts:
   main:
     type: bar
-    x: neighbourhood_group
-    y: price
+    x: neighbourhood_group(行政區)
+    y: price(每晚價格)
     group: null
     agg: median
     title: 五大行政區，每晚房價差多少？
@@ -26,9 +26,9 @@ charts:
     source: Kaggle「New York City Airbnb Open Data」（AB_NYC_2019）
   compare:
     type: bar
-    x: neighbourhood_group
-    y: price
-    group: room_type
+    x: neighbourhood_group(行政區)
+    y: price(每晚價格)
+    group: room_type(房型類別)
     agg: median
     title: 整套、私人房、共用房差多少？
     x_label: 行政區
@@ -39,7 +39,7 @@ takeaway: []
 sources:
 - name: Kaggle：New York City Airbnb Open Data（dgomonov）
   url: https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data
-method: 從 Kaggle AB_NYC_2019 資料集排除價格為 0 的房源後，隨機抽樣 5000 筆，依行政區與房型計算每晚價格中位數
+method: 使用清理後的 AB_NYC_2019 資料（已排除價格為 0 的房源），隨機抽樣 5000 筆，依行政區與房型計算每晚價格中位數
 copy:
   engine: auto
   tone: 輕鬆、口語、不誇大

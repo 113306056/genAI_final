@@ -11,8 +11,8 @@ from core.models import AGG_LABELS, CHART_LABELS
 from .state import NONE, ss
 
 HELP = {
-    "line": "折線：X 是時間或有順序的數字（例：距出發天數），看趨勢",
-    "bar": "長條：X 是類別（例：航空公司類型），比較大小",
+    "line": "折線：X 是時間或有順序的數字（例：最小入住天數），看趨勢",
+    "bar": "長條：X 是類別（例：行政區、房東類型），比較大小",
     "scatter": "散佈：X、Y 都是數字，看兩者有沒有關係",
 }
 
@@ -35,7 +35,7 @@ def _chart_form(which: str, label: str, analysis) -> None:
     c7, c8 = st.columns(2)
     c7.text_input("X 軸名稱", key=f"w_{which}_x_label")
     c8.text_input("Y 軸名稱", key=f"w_{which}_y_label")
-    st.text_input("來源（必填）", key=f"w_{which}_source", placeholder="例：Google Flights 手動蒐集，2025/09–11")
+    st.text_input("來源（必填）", key=f"w_{which}_source", placeholder="例：Kaggle AB_NYC_2019")
 
     cd = analysis.charts.get(which) if analysis is not None and analysis.ok else None
     if cd is not None:

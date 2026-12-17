@@ -13,9 +13,9 @@ def test_roundtrip(small_cfg):
     assert config_io.to_yaml(again) == config_io.to_yaml(small_cfg)
 
 
-@pytest.mark.parametrize("name", ["flights", "airbnb_nyc"])
-def test_examples_roundtrip(name):
-    cfg = config_io.load(ROOT / "examples" / name / "config.yaml")
+@pytest.mark.parametrize("path", ["examples/airbnb_nyc/config.yaml", "examples/airbnb_nyc/config_revenue.yaml"])
+def test_examples_roundtrip(path):
+    cfg = config_io.load(ROOT / path)
     assert config_io.from_yaml(config_io.to_yaml(cfg)) == cfg
 
 

@@ -5,7 +5,7 @@
 ## 1. 架構規則
 - `core/` 不 import streamlit，必須能被 CLI 與 pytest 單獨使用；`app.py`、`pages_ui/` 只放 UI。
 - **設定檔是唯一真相**：網頁表單只產生 `ProjectConfig`；任何一篇都要能用 `config.yaml + CSV` 重現（`python cli.py <config.yaml>`）。
-- **LLM 是選配**：沒有網路或 API Key 時，所有流程都要能用範本跑完。
+- **LLM 是選配**：預設 Groq，其次 Gemini；沒有網路或 API Key 時，所有流程都要能用範本跑完。
 - 新增功能時，同步在 `tests/` 加測試，`python -m pytest` 必須全綠。
 
 ## 2. 版型（README 第 7 節）
@@ -21,7 +21,7 @@
 
 ## 4. 數字與來源
 - 第 2 頁的大數字由 `key_number` 計算，不給 LLM 改。
-- 文案中的數字只能來自 `DataFacts`；Gemini prompt 必須明確禁止清單以外的數字與自行推算。
+- 文案中的數字只能來自 `DataFacts`；LLM prompt（`core/copywriter/prompt.py`）必須明確禁止清單以外的數字與自行推算。
 - 每張圖必須有 `source`，第 6 頁至少一個來源；示範用或模擬資料必須在 scope 與來源中寫明「示範用／模擬」。
 - 不得捏造資料來源或網址；不確定的來源先不寫，交給使用者補。
 - 稽核只能證明「數字存在於資料中」，無法判斷誤用 → 下載前的人工確認不可移除。
@@ -32,5 +32,6 @@
 - 第 6 頁固定附「AI 協助生成文案，經人工審稿」（範本模式為「文案由範本協助生成，經人工審稿」）。
 
 ## 6. 安全
-- API Key 只存在當次 session，不寫入任何檔案、ZIP 或 log；`.streamlit/secrets.toml` 不進版控。
+- API Key 只存在當次 session，不寫入任何檔案、ZIP 或 log；`.streamlit/secrets.toml` 與 `.env` 不進版控，也不寫進程式碼或網頁。
+- 推送前檢查：`git grep -nE "gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}"` 必須沒有結果。
 - 使用部署者 secrets 的 Key 時，每個 session 最多 `SESSION_GENERATION_LIMIT` 次生成。

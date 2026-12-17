@@ -1,6 +1,6 @@
 """README 第 15 節情境測試（可自動化的部分）。
 
-情境 2（真的 Gemini Key）與情境 8（雲端手機實測）需要人工執行，見 docs/scenario_tests.md。
+情境 2（真的 Groq Key，另見 tests/test_groq_live.py）與情境 8（雲端手機實測）需要人工執行，見 docs/scenario_tests.md。
 """
 from pathlib import Path
 
@@ -13,8 +13,8 @@ from core.copywriter import base
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_s1_flights_template_all_green():
-    cfg, df = pipeline.load_example(ROOT / "examples/flights/config.yaml")
+def test_s1_example_template_all_green():
+    cfg, df = pipeline.load_example(ROOT / "examples/airbnb_nyc/config_revenue.yaml")
     a = pipeline.analyze(df, cfg)
     d = pipeline.write_copy(a, engine="template")
     r = pipeline.run_audit(a, d)
@@ -23,9 +23,9 @@ def test_s1_flights_template_all_green():
     assert len(data) > 10_000
 
 
-@pytest.mark.parametrize("kind,x,agg", [("bar", "neighbourhood_group", "median"),
-                                        ("line", "minimum_nights", "median"),
-                                        ("scatter", "number_of_reviews", "none")])
+@pytest.mark.parametrize("kind,x,agg", [("bar", "neighbourhood_group(行政區)", "median"),
+                                        ("line", "minimum_nights(最小入住天數)", "median"),
+                                        ("scatter", "number_of_reviews(累計評論數量)", "none")])
 def test_s3_airbnb_three_chart_types(kind, x, agg):
     cfg, df = pipeline.load_example(ROOT / "examples/airbnb_nyc/config.yaml")
     cfg.charts.main = cfg.charts.main.model_copy(update={"type": kind, "x": x, "agg": agg})
@@ -41,7 +41,7 @@ def test_s4_wrong_key_falls_back(monkeypatch):
 
     from core.copywriter.gemini import GeminiCopywriter
 
-    cfg, df = pipeline.load_example(ROOT / "examples/flights/config.yaml")
+    cfg, df = pipeline.load_example(ROOT / "examples/airbnb_nyc/config_revenue.yaml")
     a = pipeline.analyze(df, cfg)
 
     def boom(**kw):
@@ -50,12 +50,12 @@ def test_s4_wrong_key_falls_back(monkeypatch):
     orig = GeminiCopywriter.__init__
     monkeypatch.setattr(GeminiCopywriter, "__init__", lambda self, k, model=None: orig(
         self, k, model=model, client=SimpleNamespace(models=SimpleNamespace(generate_content=boom))))
-    d = base.generate(a.facts, cfg, api_key="wrong-key", engine="gemini")
+    d = base.generate(a.facts, cfg, keys={"gemini": "wrong-key"}, engine="gemini")
     assert d.engine == "template" and "API Key 無效" in d.note
 
 
 def test_s5_config_without_sources_blocked():
-    cfg, df = pipeline.load_example(ROOT / "examples/flights/config.yaml")
+    cfg, df = pipeline.load_example(ROOT / "examples/airbnb_nyc/config_revenue.yaml")
     data = config_io.to_dict(cfg)
     data["sources"] = []
     a = pipeline.analyze(df, config_io.from_dict(data))
@@ -63,10 +63,10 @@ def test_s5_config_without_sources_blocked():
 
 
 def test_s6_fake_number_flagged():
-    cfg, df = pipeline.load_example(ROOT / "examples/flights/config.yaml")
+    cfg, df = pipeline.load_example(ROOT / "examples/airbnb_nyc/config_revenue.yaml")
     a = pipeline.analyze(df, cfg)
     d = pipeline.write_copy(a, engine="template")
-    d.main_insight = "其實晚買反而便宜了 87%。"
+    d.main_insight = "其實單一房源反而多賺了 87%。"
     r = pipeline.run_audit(a, d)
     assert [i.raw for i in r.items if i.status == "missing"] == ["87%"]
 
@@ -76,7 +76,7 @@ def test_s6_download_needs_confirm_in_ui():
 
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120)
     at.run()
-    at.selectbox(key="example_choice").select("機票迷思（示範用模擬資料）").run()
+    at.selectbox(key="example_choice").select("NYC Airbnb：房東營收").run()
     next(b for b in at.button if b.label == "載入示範案例").click().run()
     next(b for b in at.button if b.label == "產生文案").click().run()
     at.text_area(key="c_main_insight").set_value("便宜了 87%！").run()
@@ -89,8 +89,8 @@ def test_s6_download_needs_confirm_in_ui():
 
 def test_s7_fifty_categories_top10():
     cfg, _ = pipeline.load_example(ROOT / "examples/airbnb_nyc/config.yaml")
-    df = pd.DataFrame({"neighbourhood_group": [f"區{i}" for i in range(50)] * 2,
-                       "room_type": ["A", "B"] * 50, "price": range(100)})
+    df = pd.DataFrame({"neighbourhood_group(行政區)": [f"區{i}" for i in range(50)] * 2,
+                       "room_type(房型類別)": ["A", "B"] * 50, "price(每晚價格)": range(100)})
     data = config_io.to_dict(cfg)
     data["charts"]["compare"]["group"] = None
     a = pipeline.analyze(df, config_io.from_dict(data))

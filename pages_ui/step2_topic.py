@@ -19,14 +19,14 @@ def _counter(key: str, limit: int) -> None:
 
 def render(filtered) -> None:
     df = ss.df
-    st.text_input("主題", key="w_topic", placeholder="例：機票購買迷思", help="會出現在封面副標與 hashtag")
+    st.text_input("主題", key="w_topic", placeholder="例：紐約 Airbnb 房東營收", help="會出現在封面副標與 hashtag")
     _counter("w_topic", theme.LIMITS["topic"])
-    st.text_input("鉤子（封面大字）", key="w_hook", placeholder="例：越早買越便宜？", help="一句讓人想往右滑的問題")
+    st.text_input("鉤子（封面大字）", key="w_hook", placeholder="例：在紐約當房東，誰賺比較多？", help="一句讓人想往右滑的問題")
     _counter("w_hook", theme.LIMITS["hook"])
-    st.text_input("資料範圍", key="w_scope", placeholder="例：以台灣出發、台灣購買為例",
+    st.text_input("資料範圍", key="w_scope", placeholder="例：2019 年紐約市 Airbnb 房源隨機抽樣",
                   help="讀者需要知道數字適用在哪裡（必填）")
     st.text_area("方法說明（第 6 頁，選填；留空會自動產生）", key="w_method", height=80,
-                 placeholder="例：每週固定時間查詢 5 條航線，共 1,240 筆報價")
+                 placeholder="例：從 Kaggle 資料集隨機抽樣 5000 筆，依行政區計算中位數")
     _counter("w_method", theme.LIMITS["method"])
     st.text_input("署名", key="w_author")
 
@@ -39,7 +39,7 @@ def render(filtered) -> None:
         c1.selectbox("欄位", nums, key="w_kn_col", index=None, placeholder="選數字欄位")
         c2.selectbox("彙總方式", list(k for k in AGG_LABELS if k != "none"), key="w_kn_agg",
                      format_func=lambda k: AGG_LABELS[k])
-        c3.text_input("標籤", key="w_kn_label", placeholder="例：來回機票價格中位數")
+        c3.text_input("標籤", key="w_kn_label", placeholder="例：推估年營收中位數")
         c4.text_input("單位", key="w_kn_unit", placeholder="元")
         col = ss.get("w_kn_col")
         if col and filtered is not None and col in filtered.columns:

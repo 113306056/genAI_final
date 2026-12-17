@@ -10,7 +10,7 @@ from core import config_io, pipeline, theme
 from core.config_io import ConfigError
 from core.data_loader import DataLoadError, read_csv
 from pages_ui import step1_upload, step2_topic, step3_charts, step4_copy_audit, step5_preview_export
-from pages_ui.state import EXAMPLES, api_key, build_cfg, init, reset, secrets_key, ss
+from pages_ui.state import EXAMPLES, build_cfg, init, reset, secrets_key, ss
 
 st.set_page_config(page_title="數據看生活｜輪播產圖系統", page_icon="📊", layout="wide")
 theme.setup_fonts()
@@ -59,12 +59,15 @@ with st.sidebar:
     st.caption("一個主題 + 一份 CSV → 6 頁 IG 輪播")
     progress = st.container()
     st.divider()
-    st.radio("文案引擎", ["auto", "gemini", "template"], key="w_engine", horizontal=False,
-             format_func={"auto": "自動（有 Key 用 Gemini）", "gemini": "Gemini", "template": "範本（免費）"}.get)
-    st.text_input("Gemini API Key", key="w_api_key", type="password",
-                  help="只存在這次瀏覽，不會寫進任何檔案或 ZIP。")
-    if secrets_key():
-        st.caption("✅ 部署者已設定 API Key（每次使用最多 %d 次生成）" % theme.SESSION_GENERATION_LIMIT)
+    st.radio("文案引擎", ["auto", "groq", "gemini", "template"], key="w_engine",
+             format_func={"auto": "自動（有 Key 用 AI）", "groq": "Groq", "gemini": "Gemini",
+                          "template": "範本（免費）"}.get)
+    for prov, label in (("groq", "Groq"), ("gemini", "Gemini")):
+        if secrets_key(prov):
+            st.caption(f"✅ 部署者已設定 {label} API Key（每次使用最多 {theme.SESSION_GENERATION_LIMIT} 次生成）")
+        else:
+            st.text_input(f"{label} API Key（選填）", key=f"w_{prov}_key", type="password",
+                          help="只存在這次瀏覽，不會寫進任何檔案或 ZIP。")
     st.text_input("語氣", key="w_tone")
     st.divider()
     st.file_uploader("上傳既有 config.yaml（沿用舊設定）", type=["yaml", "yml"], key="yaml_upload", on_change=_load_yaml)

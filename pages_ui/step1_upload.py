@@ -42,7 +42,7 @@ def render() -> None:
     with st.expander("每欄型別與缺值比例", expanded=False):
         st.dataframe(profile(df), width="stretch", hide_index=True)
 
-    st.markdown("**簡單篩選（選填）**　例如只看台北出發：欄位 `origin`、條件 `==`、值 `TPE`；`in` 可用逗號分隔多個值")
+    st.markdown("**簡單篩選（選填）**　例如只看曼哈頓：欄位 `neighbourhood_group(行政區)`、條件 `==`、值 `Manhattan`；`in` 可用逗號分隔多個值")
     ss.filters_now = st.data_editor(
         ss.filters_df, key=f"filters_editor_{ss.editor_ver}", num_rows="dynamic", width="stretch", hide_index=True,
         column_config={

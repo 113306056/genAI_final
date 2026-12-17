@@ -1,0 +1,49 @@
+version: 1
+topic: 紐約 Airbnb 房東營收
+hook: 在紐約當房東，誰賺比較多？
+scope: 2019 年紐約市 Airbnb 房源隨機抽樣，不含共用房與 30 晚以上的獨立房間
+author: 數據看生活
+data:
+  file: airbnb_nyc_sample.csv
+  encoding: auto
+  filters:
+  - column: 房源類型
+    op: '!='
+    value: 不納入
+key_number:
+  column: 年營收
+  agg: median
+  label: 推估年營收中位數
+  unit: 美元
+charts:
+  main:
+    type: bar
+    x: 房東類型
+    y: 年營收
+    group: null
+    agg: median
+    title: 單一房源 vs 專業房東，誰賺比較多？
+    x_label: 房東類型
+    y_label: 推估年營收（美元）
+    unit: 美元
+    source: Kaggle AB_NYC_2019，年營收依評論數推估
+  compare:
+    type: bar
+    x: neighbourhood_group(行政區)
+    y: 年營收
+    group: 房源類型
+    agg: median
+    title: 整戶還是分租？各區年營收比一比
+    x_label: 行政區
+    y_label: 推估年營收（美元）
+    unit: 美元
+    source: 同上
+takeaway: []
+sources:
+- name: Kaggle：New York City Airbnb Open Data（dgomonov）
+  url: https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data
+method: 年營收＝推估年入住晚數×每晚價格；入住晚數＝每月評論數÷評論率 0.5×住宿晚數（至少 3 晚）×12，上限為全年 70%。數字是推估，不是實際收入
+copy:
+  engine: auto
+  tone: 輕鬆、口語、不誇大
+  seed: 42

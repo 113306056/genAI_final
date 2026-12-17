@@ -67,7 +67,7 @@ class SourceItem(BaseModel):
 
 
 class CopySettings(BaseModel):
-    engine: Literal["auto", "gemini", "template"] = "auto"
+    engine: Literal["auto", "groq", "gemini", "template"] = "auto"
     tone: str = "輕鬆、口語、不誇大"
     seed: int = 42
 

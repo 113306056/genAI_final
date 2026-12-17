@@ -43,11 +43,15 @@ BAR_TOP_N = 10
 MIN_ROWS = 5
 MISSING_WARN_RATIO = 0.2
 
-# ---- Gemini 設定（集中在這裡，模型下架時只改這一行） ----
-# 使用 Google 的「最新 Flash」別名；部署時可用 secrets 的 GEMINI_MODEL 覆寫。
+# ---- LLM 設定（集中在這裡，模型下架時只改這幾行；部署時也可用 secrets 覆寫） ----
+# Groq：免費額度可用；2026-12 以 API 的 /models 清單確認可用模型
+GROQ_MODEL = "openai/gpt-oss-120b"
+# Gemini：使用 Google 的「最新 Flash」別名
 GEMINI_MODEL = "gemini-flash-latest"
-GEMINI_TIMEOUT_SEC = 20
-GEMINI_RETRIES = 1
+LLM_TIMEOUT_SEC = 20
+LLM_RETRIES = 1
+LLM_MAX_WAIT_SEC = 10  # 遇到每分鐘額度限制時，最多等幾秒再重試
+GEMINI_TIMEOUT_SEC = LLM_TIMEOUT_SEC  # 舊名稱，保留相容
 SESSION_GENERATION_LIMIT = 20  # 使用部署者 secrets 裡的 key 時，每個 session 最多生成次數
 
 # ---- 字體 ----

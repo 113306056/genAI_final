@@ -18,8 +18,8 @@ ss = st.session_state
 CHARTS = ("main", "compare")
 NONE = "（不分組）"
 EXAMPLES = {
-    "機票迷思（示範用模擬資料）": "examples/flights/config.yaml",
-    "NYC Airbnb": "examples/airbnb_nyc/config.yaml",
+    "NYC Airbnb：住哪區最划算": "examples/airbnb_nyc/config.yaml",
+    "NYC Airbnb：房東營收": "examples/airbnb_nyc/config_revenue.yaml",
 }
 
 
@@ -143,31 +143,42 @@ def current_draft() -> Optional[CopyDraft]:
 
 
 # ------------------------------------------------------------------ API key
-def secrets_key() -> Optional[str]:
+PROVIDERS = ("groq", "gemini")
+
+
+def _secret(name: str) -> Optional[str]:
     try:
-        return st.secrets.get("GEMINI_API_KEY") or None
-    except Exception:
+        return st.secrets.get(name) or None
+    except Exception:  # 沒有 secrets.toml
         return None
 
 
-def secrets_model() -> Optional[str]:
-    try:
-        return st.secrets.get("GEMINI_MODEL") or None
-    except Exception:
-        return None
+def secrets_key(provider: str) -> Optional[str]:
+    return _secret(f"{provider.upper()}_API_KEY")
 
 
-def api_key() -> tuple[Optional[str], str]:
-    """回傳 (key, 來源)：sidebar 輸入 > st.secrets > 無。key 只存在當次 session。"""
-    k = (ss.get("w_api_key") or "").strip()
-    if k:
-        return k, "sidebar"
-    s = secrets_key()
-    if s:
-        if ss.gen_count >= theme.SESSION_GENERATION_LIMIT:
-            return None, "limit"
-        return s, "secrets"
-    return None, "none"
+def models() -> dict:
+    return {p: _secret(f"{p.upper()}_MODEL") for p in PROVIDERS}
+
+
+def api_keys() -> tuple[dict, dict]:
+    """回傳 ({provider: key}, {provider: 來源})。
+
+    來源優先順序：sidebar 輸入 > st.secrets > 無。key 只存在當次 session。
+    使用部署者 secrets 的 key 時，超過每個 session 的生成上限就不再提供（改用範本）。
+    """
+    keys, sources = {}, {}
+    for p in PROVIDERS:
+        typed = (ss.get(f"w_{p}_key") or "").strip()
+        if typed:
+            keys[p], sources[p] = typed, "sidebar"
+            continue
+        s = secrets_key(p)
+        if s and ss.gen_count < theme.SESSION_GENERATION_LIMIT:
+            keys[p], sources[p] = s, "secrets"
+        else:
+            keys[p], sources[p] = None, ("limit" if s else "none")
+    return keys, sources
 
 
 def page_hash(n: int, cfg: ProjectConfig, draft: CopyDraft, df_sig: str) -> str:

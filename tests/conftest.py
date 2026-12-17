@@ -38,9 +38,12 @@ def small_cfg():
     })
 
 
-@pytest.fixture(params=["flights", "airbnb_nyc"])
+EXAMPLE_CONFIGS = ["examples/airbnb_nyc/config.yaml", "examples/airbnb_nyc/config_revenue.yaml"]
+
+
+@pytest.fixture(params=EXAMPLE_CONFIGS)
 def example(request):
     from core import pipeline
 
-    cfg, df = pipeline.load_example(ROOT / "examples" / request.param / "config.yaml")
+    cfg, df = pipeline.load_example(ROOT / request.param)
     return request.param, cfg, df

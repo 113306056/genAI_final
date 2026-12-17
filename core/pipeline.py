@@ -43,9 +43,10 @@ def analyze(df: pd.DataFrame, cfg: ProjectConfig) -> Analysis:
     return a
 
 
-def write_copy(a: Analysis, api_key: Optional[str] = None, engine: Optional[str] = None,
-               model: Optional[str] = None) -> CopyDraft:
-    return copywriter.generate(a.facts, a.cfg, api_key=api_key, engine=engine, model=model)
+def write_copy(a: Analysis, keys: Optional[dict] = None, engine: Optional[str] = None,
+               models: Optional[dict] = None) -> CopyDraft:
+    """keys 例：{"groq": "...", "gemini": None}；沒有 key 就用範本。"""
+    return copywriter.generate(a.facts, a.cfg, keys=keys, engine=engine, models=models)
 
 
 def run_audit(a: Analysis, draft: CopyDraft, comments: Optional[dict[int, str]] = None) -> AuditReport:
