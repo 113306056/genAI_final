@@ -34,6 +34,7 @@
 ## 常見問題
 | 狀況 | 處理 |
 | --- | --- |
+| Safari 一打開就一直轉圈 | Safari 預設擋跨網站連線。改用直接網址 `https://<名稱>.streamlit.app/~/+/`（例：https://datalife-carousel.streamlit.app/~/+/），或到「Safari → 設定 → 隱私權」取消「防止跨網站追蹤」，或改用 Chrome |
 | 一直轉圈圈、畫面出不來 | ① 右下角「Manage app」看 Logs 最後幾行：還在安裝套件就再等幾分鐘；出現紅字錯誤就截圖回報 ② 有新 commit 時按「⋮」→「Reboot app」③ 換無痕視窗或關掉擋廣告外掛再開（Streamlit 需要 WebSocket 連線，部分網路或外掛會擋） |
 | 文案引擎顯示「Groq 失敗，已改用範本：超過免費額度」 | Groq 免費額度有每分鐘 token 上限，等一分鐘再按「全部重新生成」；系統會自動改用範本，不會中斷 |
 | 顯示「API Key 無效」 | 到 Secrets 確認 key 沒有多空白、引號完整 |
