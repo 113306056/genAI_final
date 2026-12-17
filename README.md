@@ -1,8 +1,31 @@
 # 數據看生活：半自動化數據分析產圖系統
 
-> **文件狀態：開發規格 v0.1（待審閱）**
-> 這份 README 是「先寫規格、審閱通過後才實作」的開發規格。
-> 審閱通過後，同一份文件會改寫成正式的專案 README（安裝、使用說明）。
+> **文件狀態：v0.2，M1–M4 已實作**（核心流程、文案與稽核、頁面渲染與匯出、Streamlit 介面）。
+> 下方第 1–19 節是原本審閱通過的開發規格；M5（雲端部署）、M6（使用者測試、改寫成正式使用說明）待完成。
+
+## 快速開始
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py                       # 網頁版：左上「載入示範案例」即可走完整流程
+python cli.py examples/flights/config.yaml # CLI：輸出到 outputs/，含完整 ZIP
+python -m pytest                           # 71 個單元與情境測試
+```
+
+- 想用 Gemini：在網頁 sidebar 貼上 API Key，或複製 `.streamlit/secrets.toml.example` 為 `.streamlit/secrets.toml`；CLI 讀環境變數 `GEMINI_API_KEY`。沒有 Key 也能用範本模式跑完。
+- **機票範例目前是「示範用模擬資料」**（`examples/flights/make_demo_data.py` 產生，非真實報價）。請把已查證的資料表存成 `examples/flights/flights.csv`（欄位：`origin, route, airline, airline_type, days_before_departure, price`），並更新 `config.yaml` 的 scope、sources、method。
+- NYC Airbnb 範例來自 Kaggle「New York City Airbnb Open Data」（AB_NYC_2019），用 `examples/airbnb_nyc/prepare_sample.py` 抽樣 5,000 筆。
+
+### 與規格的差異（實作時的決定）
+
+| 項目 | 規格 | 實作 |
+| --- | --- | --- |
+| Python 版本 | 3.11 | 本機以 3.12 開發測試；程式碼相容 3.11，部署時仍選 3.11 |
+| 字型檔 | `NotoSansTC-*.ttf` | 用 Noto CJK 官方的 `NotoSansTC-Regular/Bold.otf`（matplotlib 可直接載入，附 OFL 授權） |
+| Gemini 模型 | 實作時確認 | `core/theme.py` 的 `GEMINI_MODEL = "gemini-flash-latest"`（官方最新 Flash 別名），可用 secrets 的 `GEMINI_MODEL` 覆寫 |
+| 圖表設定 | — | 每張圖多一個選填欄位 `unit`（文案與長條標籤用） |
+| HTML + Playwright 渲染器 | 選用 | 尚未實作（規格列為「有餘力再做」），目前只有 matplotlib 渲染器 |
 
 ---
 
