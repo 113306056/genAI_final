@@ -110,13 +110,6 @@ python -m pytest                                         # 單元與情境測試
 - [ ] 部署到 Streamlit Community Cloud，可用網址直接開啟
 - [ ] 兩個完整示範案例：機票迷思、NYC Airbnb
 
-### 不做（列為延伸）
-
-- 自動發佈到 Instagram
-- 圖表類型以外的視覺（地圖、熱力圖、圓餅圖）
-- 多人帳號、雲端儲存歷史專案
-- 自動排程
-
 ---
 
 ## 3. 系統架構
@@ -589,7 +582,7 @@ API Key 來源優先順序：sidebar 輸入 > `st.secrets["GEMINI_API_KEY"]` > �
 
 ## 16. 示範案例
 
-### 案例 A：機票迷思（既有）
+### 案例 A：機票迷思
 
 - 資料：已查證的機票價格資料表（台灣出發、台灣購買）
 - 主圖：折線，距出發天數 × 價格中位數
@@ -622,39 +615,10 @@ API Key 來源優先順序：sidebar 輸入 > `st.secrets["GEMINI_API_KEY"]` > �
 | 頁面文字過長破版 | 中 | 中 | 字數上限即時顯示 + 自動縮字 + 警告 |
 | 開發時間不足 | 中 | 高 | 依里程碑順序，先完成 M1–M3 的可展示版本 |
 
----
-
-## 18. 開發時程（里程碑）
-
-以約 3 週、每週 10–12 小時估算；每個里程碑結束都有可展示的成果。
-
-| 里程碑 | 內容 | 完成標準 |
-| --- | --- | --- |
-| **M0 規格**（本文件） | README 開發規格審閱 | 使用者確認「好，開始做」 |
-| **M1 核心流程（CLI）** | `models`、`data_loader`、`validator`、`config_io`、`facts`、`charts`、`theme`、字體 | `python cli.py examples/flights/config.yaml` 產出兩張圖 |
-| **M2 文案與稽核** | `copywriter/template`、`copywriter/gemini`、`auditor` | CLI 產出文案 JSON + 稽核報告；單元測試通過 |
-| **M3 頁面渲染與匯出** | `render/mpl_page`、`exporter` | CLI 產出完整 ZIP（6 PNG + caption + 報告 + 設定） |
-| **M4 Streamlit 介面** | 5 個步驟 UI、session_state、編輯 / 重新生成 / 重新渲染 | 本機 `streamlit run app.py` 走完全流程 |
-| **M5 部署與案例** | Streamlit Cloud 部署、Airbnb 案例、情境測試 1–8 | 公開網址可用；兩個案例 ZIP 完成 |
-| **M6 收尾** | 使用者測試、README 改寫成使用說明、期末報告素材（截圖、前後時間比較） | 可交付 |
-| 選用 | `render/html_page`（Playwright 本機版） | 有餘力再做 |
 
 ---
 
-## 19. 對應評分標準
-
-| 評分項目 | 本專案如何回應 |
-| --- | --- |
-| **專案完整度**：功能完成、能正常運作 | 從上傳到下載 ZIP 全流程在雲端可用；兩個完整案例 |
-| **專案完整度**：成果完整呈現 | 公開網址 + 兩組 6 頁輪播成品 + 稽核報告 |
-| **專案完整度**：細節與穩定性 | 單元測試 + 8 個情境測試（含錯誤 key、缺來源、假數字、類別過多） |
-| **創意與實用性**：明確使用者與問題 | 社團行銷幹部、可交接；解決「反覆排版與核對數字」 |
-| **創意與實用性**：真的能解決問題 | 使用者測試記錄完成時間；與手動版機票貼文比較花費時間 |
-| **創意與實用性**：自己的切入角度 | 「LLM 寫、程式稽核、人工確認」的三層把關；無 key 也能零成本運作 |
-
----
-
-*參考資料（實作時再次確認）：*
+*參考資料：*
 [Gemini API 額度說明](https://ai.google.dev/gemini-api/docs/rate-limits)・
 [Streamlit Community Cloud 相依套件說明](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)・
 [社群討論：在 Streamlit Cloud 安裝 Playwright](https://discuss.streamlit.io/t/installing-playwright-on-streamlit-cloud/30979)
