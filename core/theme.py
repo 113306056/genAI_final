@@ -55,17 +55,44 @@ GEMINI_TIMEOUT_SEC = LLM_TIMEOUT_SEC  # 舊名稱，保留相容
 SESSION_GENERATION_LIMIT = 20  # 使用部署者 secrets 裡的 key 時，每個 session 最多生成次數
 
 # ---- 字體 ----
+# 預設：repo 內附的 Noto Sans TC（SIL OFL，可隨專案散佈，雲端也用這套）。
+# 本機若在 static/fonts/ 放了有授權的 jf 金萱，網頁介面與輪播圖會自動改用金萱；
+# 金萱的授權不允許散佈，所以字型檔已被 .gitignore 排除（見 static/fonts/README.md）。
+# 設定環境變數 DATALIFE_FONT=noto 可強制改回 Noto。
 ROOT = Path(__file__).resolve().parent.parent
 FONT_DIR = ROOT / "assets" / "fonts"
 FONT_FILES = ["NotoSansTC-Regular.otf", "NotoSansTC-Bold.otf"]
-FONT_FAMILY = "Noto Sans TC"
+FONT_FAMILY = "Noto Sans TC"  # 內附備援字體
+
+LOCAL_FONT_DIR = ROOT / "static" / "fonts"
+JINXUAN_FAMILY = "jf-jinxuan"
+JINXUAN_FILES = {400: "jf-jinxuan-regular.otf", 500: "jf-jinxuan-medium.otf", 700: "jf-jinxuan-bold.otf"}
 
 _fonts_ready = False
+_active_family = FONT_FAMILY
+
+
+def jinxuan_available() -> bool:
+    import os
+
+    if os.environ.get("DATALIFE_FONT", "").lower() == "noto":
+        return False
+    return all((LOCAL_FONT_DIR / f).exists() for f in (JINXUAN_FILES[400], JINXUAN_FILES[700]))
+
+
+def active_font_family() -> str:
+    """目前輪播圖使用的字體名稱（金萱或 Noto Sans TC）。"""
+    setup_fonts()
+    return _active_family
 
 
 def setup_fonts() -> bool:
-    """把 repo 內的字型檔載入 matplotlib（不依賴系統安裝）。回傳是否成功。"""
-    global _fonts_ready
+    """把字型檔載入 matplotlib（不依賴系統安裝）。回傳內附 Noto 是否載入成功。
+
+    字體順序：金萱（本機有才用）→ Noto Sans TC。matplotlib 會逐字備援，
+    金萱缺的符號（例如 ✓）自動用 Noto 補上。
+    """
+    global _fonts_ready, _active_family
     if _fonts_ready:
         return True
     import matplotlib
@@ -79,7 +106,15 @@ def setup_fonts() -> bool:
         if path.exists():
             font_manager.fontManager.addfont(str(path))
             loaded += 1
-    matplotlib.rcParams["font.family"] = [FONT_FAMILY, "sans-serif"]
+    families = [FONT_FAMILY, "sans-serif"]
+    if jinxuan_available():
+        for name in JINXUAN_FILES.values():
+            path = LOCAL_FONT_DIR / name
+            if path.exists():
+                font_manager.fontManager.addfont(str(path))
+        families = [JINXUAN_FAMILY] + families
+        _active_family = JINXUAN_FAMILY
+    matplotlib.rcParams["font.family"] = families
     matplotlib.rcParams["axes.unicode_minus"] = False
     _fonts_ready = loaded == len(FONT_FILES)
     return _fonts_ready

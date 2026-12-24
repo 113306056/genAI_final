@@ -30,3 +30,7 @@ outputs/
 .vscode/
 .idea/
 .DS_Store
+
+# 商用字體（jf 金萱等）：授權不允許散佈，只放本機，不進版控
+static/fonts/*.otf
+static/fonts/*.ttf

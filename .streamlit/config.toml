@@ -7,3 +7,5 @@ font = "sans serif"
 
 [server]
 maxUploadSize = 50
+# 讓 static/ 資料夾可以被網頁讀取（本機的金萱字型放在 static/fonts/，不進 git）
+enableStaticServing = true

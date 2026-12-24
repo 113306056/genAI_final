@@ -17,6 +17,26 @@ theme.setup_fonts()
 init()
 
 
+def _inject_local_font() -> None:
+    """本機有金萱字型時，網頁介面也改用金萱（從 static/fonts/ 讀取，雲端沒有就維持預設字體）。"""
+    if not theme.jinxuan_available():
+        return
+    faces = "".join(
+        f'@font-face{{font-family:"{theme.JINXUAN_FAMILY}";src:url("app/static/fonts/{name}") format("opentype");'
+        f"font-weight:{weight};font-display:swap;}}"
+        for weight, name in theme.JINXUAN_FILES.items()
+        if (theme.LOCAL_FONT_DIR / name).exists()
+    )
+    family = f'"{theme.JINXUAN_FAMILY}", "Noto Sans TC", "Source Sans Pro", sans-serif'
+    # 圖示（Material Symbols）與程式碼區塊保留原本的字體
+    rule = (f".stApp, .stApp :not([data-testid='stIconMaterial']):not(.material-symbols-rounded)"
+            f":not(code):not(pre):not(kbd) {{font-family:{family} !important;}}")
+    st.html(f"<style>{faces}{rule}</style>")
+
+
+_inject_local_font()
+
+
 # ------------------------------------------------------------------ callbacks
 def _load_example() -> None:
     name = ss.get("example_choice")
