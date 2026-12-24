@@ -17,7 +17,8 @@
 - 所有色碼只寫在 `core/theme.py`，其他檔案一律引用常數，不硬寫色碼。
 - 封面 #6CACE4 底上的文字一律用深藍 #1B365D，不用白字；新配色需通過 `theme.contrast_ratio ≥ 4.5`。
 - 稽核紅 #D64545 只用在網頁，不能出現在輸出圖。
-- 字體只用 `assets/fonts/` 內的 Noto Sans TC（SIL OFL），不依賴系統字體。
+- 字體：repo 內附 `assets/fonts/` 的 Noto Sans TC（SIL OFL），不依賴系統字體。本機若在 `static/fonts/` 放了 jf 金萱，網頁與輪播圖自動改用金萱。
+- **商用字體（如金萱）不得進 git、不得放上公開網站**：授權限兩台電腦、不得轉送；`static/fonts/*.otf` 已被 `.gitignore` 排除，`tests/test_charts.py` 會檢查。
 
 ## 4. 數字與來源
 - 第 2 頁的大數字由 `key_number` 計算，不給 LLM 改。

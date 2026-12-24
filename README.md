@@ -19,6 +19,7 @@ python -m pytest                                         # 單元與情境測試
   - `config_revenue.yaml`：在紐約當房東，誰賺比較多？（推估年營收）
   - 換一份設定檔就出一篇新的，證明「不需改程式碼」。抽樣方式與推估公式見 `examples/airbnb_nyc/prepare_sample.py`。
 - **部署**：見 [docs/deploy_streamlit_cloud.md](docs/deploy_streamlit_cloud.md)。
+- **字體**：預設用內附的 Noto Sans TC。本機把有授權的 jf 金萱放進 `static/fonts/`（見該資料夾 README），網頁介面與輪播圖就會改用金萱；字型檔不進 git，雲端版維持 Noto。
 
 ### 與規格的差異（實作時的決定）
 
