@@ -38,7 +38,7 @@ class RenderResult:
 # ------------------------------------------------------------------ 文字排版
 def char_w(ch: str) -> float:
     """字寬估計（以字級 px 為 1）：全形 1.0、半形約 0.56。"""
-    if unicodedata.east_asian_width(ch) in ("W", "F"):
+    if unicodedata.east_asian_width(ch) in ("W", "F", "A"):  # A：×、÷ 等在中文字體裡是全形
         return 1.0
     if ch == " ":
         return 0.3
